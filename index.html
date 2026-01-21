@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>PokéValeur - Estimez vos cartes</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background-color: #f0f0f0; text-align: center; }
+        .container { max-width: 800px; margin: 50px auto; background: white; padding: 20px; border-radius: 15px; shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        input { padding: 10px; width: 60%; border: 1px solid #ccc; border-radius: 5px; }
+        button { padding: 10px 20px; background: #ffcc00; border: none; cursor: pointer; font-weight: bold; }
+        .result-card { margin-top: 30px; display: none; }
+        img { width: 200px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🔍 Estimez votre carte Pokémon</h1>
+    <p>Entrez le nom du Pokémon pour voir sa valeur actuelle.</p>
+    
+    <input type="text" id="pokemonName" placeholder="Ex: Charizard, Pikachu...">
+    <button onclick="searchCard()">Rechercher</button>
+
+    <div id="result" class="result-card">
+        <h2 id="cardName"></h2>
+        <img id="cardImg" src="" alt="Carte Pokémon">
+        <p><strong>Prix moyen :</strong> <span id="cardPrice">--</span> €</p>
+    </div>
+</div>
+
+<script>
+    // Logique simplifiée pour l'appel API
+    async function searchCard() {
+        const name = document.getElementById('pokemonName').value;
+        const response = await fetch(`https://api.pokemontcg.io/v2/cards?q=name:${name}`);
+        const data = await response.json();
+        
+        if(data.data.length > 0) {
+            const card = data.data[0];
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('cardName').innerText = card.name;
+            document.getElementById('cardImg').src = card.images.small;
+            document.getElementById('cardPrice').innerText = card.cardmarket?.prices?.averageSellPrice || "Non disponible";
+        }
+    }
+</script>
+
+</body>
+</html>
